@@ -111,4 +111,4 @@ forever. Instead:
   ...) rather than overwriting `v1` in place — anything already using `v1` (a training run, a
   paper, a teammate's experiment) should keep working unchanged.
 
-See `data/README.md` for the exact naming convention and manifest format.
+See [data/README.md](data/README.md) for the exact naming convention and manifest format.

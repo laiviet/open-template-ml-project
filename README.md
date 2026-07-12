@@ -38,7 +38,7 @@ source venv/bin/activate
 python scripts/data/download_gsm8k.py
 ```
 
-See `data/README.md` for the dataset naming/versioning convention these scripts follow.
+See [data/README.md](data/README.md) for the dataset naming/versioning convention these scripts follow.
 
 ## Usage
 
