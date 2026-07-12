@@ -29,17 +29,6 @@ cp env.template .env
 
 Fill in `.env` with your values (WandB API key, HF token, LLM proxy credentials, etc.) — see `env.template` for details.
 
-## Usage
-
-Add new entry points as scripts in `runs/`, then run them directly, e.g.:
-
-```bash
-./runs/r1.sh
-```
-
-Each run script sources `.env`, creates `venv/` if missing, activates it, and runs its target
-script (see `runs/r1.sh` for the pattern to copy).
-
 ## Downloading data
 
 Sample scripts that download datasets into `$LOCALSSD` live under `scripts/data/`, e.g.:
@@ -50,3 +39,14 @@ python scripts/data/download_gsm8k.py
 ```
 
 See `data/README.md` for the dataset naming/versioning convention these scripts follow.
+
+## Usage
+
+Add new entry points as scripts in `runs/`, then run them directly, e.g.:
+
+```bash
+./runs/r1.sh
+```
+
+Each run script sources `.env`, creates `venv/` if missing, activates it, and runs its target
+script (see `runs/r1.sh` for the pattern to copy).
