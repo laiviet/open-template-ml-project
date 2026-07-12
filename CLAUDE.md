@@ -4,13 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository purpose
 
-This is a starter template for Adobe ML projects. It currently contains no source code — only
-`.gitignore` (Python-focused), `env.template` (environment variable conventions), and
-`pyproject.toml` (dependencies, managed with [UV](https://docs.astral.sh/uv/)). There are no
-lint or test commands yet because no code exists.
+This is a starter template for Adobe ML projects. Besides `.gitignore`, `env.template`
+(environment variable conventions), and `pyproject.toml` (dependencies, managed with
+[UV](https://docs.astral.sh/uv/)), source code lives under `src/`. There are no lint or test
+commands yet.
 
-When code is added to this repository, update this file with the actual lint/test commands and
-architecture notes.
+`pyproject.toml` has `[tool.uv] package = false` — this project is a collection of scripts/utils,
+not a distributable package, so `uv sync` manages the venv/dependencies without trying to build
+and install `src/` itself.
+
+When more code is added to this repository, update this file with the actual lint/test commands
+and architecture notes.
+
+### `src/utils_llm.py`
+
+`get_llm_client()` returns an `openai.OpenAI` client configured from `LLM_PROXY_BASE_URL` /
+`LLM_PROXY_API_KEY` (loaded from `.env` via `python-dotenv`). Raises `KeyError` if those env vars
+aren't set — copy `env.template` to `.env` and fill them in first.
+
+`scripts/hello_world.py` is a minimal usage example — it adds `src/` to `sys.path`, calls
+`get_llm_client()`, and sends one chat completion (model overridable via `LLM_PROXY_MODEL`, default
+`gpt-4o-mini`). Run with `uv run python scripts/hello_world.py`.
 
 ## Installation
 
