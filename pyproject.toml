@@ -1,5 +1,5 @@
 [project]
-name = "template-adobe-ml-project"
+name = "open-template-ml-project"
 version = "0.1.0"
 description = "Template for Adobe ML projects"
 readme = "README.md"

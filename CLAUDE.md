@@ -4,17 +4,47 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository purpose
 
-This is a starter template for Adobe ML projects. Besides `.gitignore`, `env.template`
-(environment variable conventions), and `pyproject.toml` (dependencies, managed with
-[UV](https://docs.astral.sh/uv/)), source code lives under `src/`. There are no lint or test
-commands yet.
+This is a starter template for Adobe ML projects, not a finished project. Besides `.gitignore`,
+`env.template` (environment variable conventions), and `pyproject.toml` (dependencies, managed with
+[UV](https://docs.astral.sh/uv/)), code is split across `src/` (reusable, importable code) and
+`scripts/` (entry points you run top to bottom). There are no lint or test commands yet.
 
 `pyproject.toml` has `[tool.uv] package = false` — this project is a collection of scripts/utils,
 not a distributable package, so `uv sync` manages the venv/dependencies without trying to build
-and install `src/` itself.
+and install `src/` itself. This also means `src/` is not on Python's import path automatically;
+any script that imports from it must add it manually (see `scripts/hello_world.py`):
 
-When more code is added to this repository, update this file with the actual lint/test commands
-and architecture notes.
+```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from utils_llm import get_llm_client  # noqa: E402
+```
+
+## Commands
+
+```bash
+UV_PROJECT_ENVIRONMENT=venv uv sync            # install/update deps into venv/ (not uv's default .venv/)
+UV_PROJECT_ENVIRONMENT=venv uv add <package>   # add a dependency (also updates uv.lock)
+UV_PROJECT_ENVIRONMENT=venv uv remove <package>
+cp env.template .env                           # then fill in WandB/HF/LLM proxy values
+./runs/r1.sh                                   # run the hello-world example end to end
+```
+
+`UV_PROJECT_ENVIRONMENT=venv` is required on every `uv` command in this repo — without it uv
+creates the hidden default `.venv/` instead, which the `runs/` scripts don't look at.
+
+## Architecture
+
+### `src/` vs `scripts/`
+
+- `src/` holds reusable code — functions/classes imported by more than one entry point, or that
+  wrap something non-trivial (e.g. `src/utils_llm.py`). Nothing in `src/` should execute on its
+  own.
+- `scripts/` holds entry points — something you run start to finish to do one thing (train a
+  model, download a dataset, call the LLM proxy). `scripts/data/` specifically holds dataset
+  download scripts (e.g. `scripts/data/download_gsm8k.py`).
 
 ### `src/utils_llm.py`
 
@@ -37,14 +67,28 @@ of cwd):
 3. Activates `venv/bin/activate` and runs `scripts/hello_world.py` with plain `python` (no
    `uv run`).
 
-## Installation
+To add a new run, copy `runs/r1.sh` to `runs/r2.sh` and change the last line to point at the new
+script.
 
-Dependencies are managed with [UV](https://docs.astral.sh/uv/); see `CONTRIBUTE.md` for setup
-steps (install uv, `uv sync`, copy `env.template` to `.env`). Run commands inside the project's
-virtualenv with `uv run <command>`; add dependencies with `uv add <package>`.
+### Data handling: `data/` vs `data_samples/` vs `$LOCALSSD`
 
-Current dependencies (`pyproject.toml`): `torch`, `transformers`, `huggingface-hub`, `wandb`,
-`openai` (used against `LLM_PROXY_BASE_URL`, see below), `python-dotenv`.
+Dataset content is never committed to git. The repo only ever tracks two things about a dataset:
+the download script and a manifest.
+
+- **`$LOCALSSD`** — where actual data lives (raw downloads, processed splits, checkpoints,
+  anything ≥1GB), mirroring the path `$LOCALSSD/data/<dataset_name>/v<version>/...`.
+- **`data/<dataset_name>/v<version>/MANIFEST.md`** — the git-tracked manifest for that dataset
+  version: source, date created, size/row count, checksum, and what changed from the previous
+  version. Treat each version as immutable — cut a new version rather than mutating one in place.
+- **`scripts/data/`** — the download script that fetches a dataset onto `$LOCALSSD` (e.g.
+  `download_gsm8k.py`, which calls `huggingface_hub.snapshot_download` into
+  `$LOCALSSD/data/gsm8k/v1`).
+- **`data_samples/`** — the one exception to "no data in git": a handful of small (few-KB) example
+  files in any format, committed directly, just to illustrate a dataset's shape or serve as
+  test/example fixtures.
+
+Read data paths from `$LOCALSSD`-derived env vars rather than hardcoding absolute paths, so code
+works across machines.
 
 ## Environment conventions (from `env.template`)
 
@@ -61,6 +105,10 @@ conventions established by the template:
   provider APIs directly.
 - `HF_TOKEN`, `HF_HOME`, `HF_HUB_CACHE`, `TRANSFORMERS_CACHE` — Hugging Face auth and caching,
   pointed at `LOCALSSD` to keep large model/dataset downloads off the code volume.
+
+Current dependencies (`pyproject.toml`): `torch`, `transformers`, `huggingface-hub`, `wandb`,
+`openai` (used against `LLM_PROXY_BASE_URL`, see above), `python-dotenv`, `tqdm`, `pillow`, `timm`,
+`torchvision`, `boto3`.
 
 ## Notes for future work in this repo
 

@@ -1,4 +1,4 @@
-# template-adobe-ml-project
+# open-template-ml-project
 
 Starter template for Adobe ML projects.
 
