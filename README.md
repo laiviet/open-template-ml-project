@@ -15,10 +15,11 @@ See the [uv installation docs](https://docs.astral.sh/uv/getting-started/install
 ### 2. Install dependencies
 
 ```bash
-uv sync
+UV_PROJECT_ENVIRONMENT=venv uv sync
 ```
 
-This creates a virtualenv and installs everything pinned in `uv.lock` / declared in `pyproject.toml`.
+This creates a virtualenv at `venv/` (instead of uv's default `.venv/`) and installs everything
+pinned in `uv.lock` / declared in `pyproject.toml`.
 
 ### 3. Configure environment variables
 
@@ -30,11 +31,15 @@ Fill in `.env` with your values (WandB API key, HF token, LLM proxy credentials,
 
 ## Usage
 
-Run commands inside the project's virtualenv with `uv run`:
+Activate the virtualenv, then use plain `python`:
 
 ```bash
-uv run python -c "import torch; print(torch.__version__)"
+source venv/bin/activate
+python -c "import torch; print(torch.__version__)"
 ```
+
+Or use one of the run scripts, e.g. `runs/r1.sh`, which sources `.env`, creates `venv/` if
+missing, activates it, and runs `scripts/hello_world.py`.
 
 Add new dependencies with:
 

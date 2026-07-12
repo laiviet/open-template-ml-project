@@ -28,9 +28,14 @@ aren't set — copy `env.template` to `.env` and fill them in first.
 
 ### `runs/`
 
-Shell entry points for running scripts, e.g. `runs/r1.sh` sources `.env` (from the repo root,
-regardless of cwd) and runs `scripts/hello_world.py` via `uv run`. Warns and continues if `.env`
-doesn't exist yet (the underlying script's `os.environ[...]` lookups will then raise `KeyError`).
+Shell entry points for running scripts, e.g. `runs/r1.sh`, which (from the repo root, regardless
+of cwd):
+1. Sources `.env` — warns and continues if it doesn't exist yet (the underlying script's
+   `os.environ[...]` lookups will then raise `KeyError`).
+2. Creates the venv at `venv/` (not the uv default `.venv/`) via
+   `UV_PROJECT_ENVIRONMENT=venv uv sync` if it doesn't exist yet.
+3. Activates `venv/bin/activate` and runs `scripts/hello_world.py` with plain `python` (no
+   `uv run`).
 
 ## Installation
 
