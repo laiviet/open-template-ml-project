@@ -136,3 +136,7 @@ forever. Instead:
   paper, a teammate's experiment) should keep working unchanged.
 
 See [data/README.md](data/README.md) for the exact naming convention and manifest format.
+
+The one exception is [data_samples/](data_samples/README.md), for a handful of small (few-KB)
+example files in any format — enough to show a dataset's shape or serve as test/example fixtures,
+not real data.

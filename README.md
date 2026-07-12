@@ -39,6 +39,8 @@ python scripts/data/download_gsm8k.py
 ```
 
 See [data/README.md](data/README.md) for the dataset naming/versioning convention these scripts follow.
+Small example files (any format) live in [data_samples/](data_samples/README.md) and are committed
+directly to git.
 
 ## Usage
 
