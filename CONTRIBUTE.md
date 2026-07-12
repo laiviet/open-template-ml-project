@@ -1,3 +1,5 @@
+![logo](assets/logo.png)
+
 # Contributing to this repo
 
 This guide walks through setting up and using this repo, assuming you've never used `uv` (a
