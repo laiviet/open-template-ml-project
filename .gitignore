@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data: only track README/MANIFEST files under data/, never actual dataset content
+# (see data/README.md — real data belongs on LOCALSSD)
+data/**
+!data/**/
+!data/README.md
+!data/**/MANIFEST.md
