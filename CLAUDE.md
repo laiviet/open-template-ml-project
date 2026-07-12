@@ -26,6 +26,12 @@ aren't set — copy `env.template` to `.env` and fill them in first.
 `get_llm_client()`, and sends one chat completion (model overridable via `LLM_PROXY_MODEL`, default
 `gpt-4o-mini`). Run with `uv run python scripts/hello_world.py`.
 
+### `runs/`
+
+Shell entry points for running scripts, e.g. `runs/r1.sh` sources `.env` (from the repo root,
+regardless of cwd) and runs `scripts/hello_world.py` via `uv run`. Warns and continues if `.env`
+doesn't exist yet (the underlying script's `os.environ[...]` lookups will then raise `KeyError`).
+
 ## Installation
 
 Dependencies are managed with [UV](https://docs.astral.sh/uv/); see `README.md` for setup steps
