@@ -1500,15 +1500,15 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "boto3", specifier = ">=1.43.46" },
+    { name = "boto3" },
     { name = "huggingface-hub" },
     { name = "openai" },
-    { name = "pillow", specifier = ">=12.3.0" },
+    { name = "pillow" },
     { name = "python-dotenv" },
-    { name = "timm", specifier = ">=1.0.28" },
+    { name = "timm" },
     { name = "torch" },
-    { name = "torchvision", specifier = ">=0.28.0" },
-    { name = "tqdm", specifier = ">=4.68.4" },
+    { name = "torchvision" },
+    { name = "tqdm" },
     { name = "transformers" },
     { name = "wandb" },
 ]
