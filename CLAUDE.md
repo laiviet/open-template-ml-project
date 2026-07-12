@@ -39,8 +39,8 @@ of cwd):
 
 ## Installation
 
-Dependencies are managed with [UV](https://docs.astral.sh/uv/); see `README.md` for setup steps
-(install uv, `uv sync`, copy `env.template` to `.env`). Run commands inside the project's
+Dependencies are managed with [UV](https://docs.astral.sh/uv/); see `CONTRIBUTE.md` for setup
+steps (install uv, `uv sync`, copy `env.template` to `.env`). Run commands inside the project's
 virtualenv with `uv run <command>`; add dependencies with `uv add <package>`.
 
 Current dependencies (`pyproject.toml`): `torch`, `transformers`, `huggingface-hub`, `wandb`,
