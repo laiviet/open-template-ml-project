@@ -94,3 +94,21 @@ To try the example:
 chmod +x runs/r2.sh
 ./runs/r2.sh
 ```
+
+## 5. Data handling philosophy
+
+**Never commit dataset content to git.** Git is for code; it isn't built for large binary files,
+and every clone of this repo would have to download every version of every dataset ever added,
+forever. Instead:
+
+- Actual data — raw downloads, processed splits, model checkpoints, anything ≥1GB — lives on
+  `$LOCALSSD` (see `env.template`), not in the repo.
+- The repo only tracks two things about a dataset: the **download script** (under
+  `scripts/data/`, e.g. `scripts/data/download_gsm8k.py`) that fetches it, and a **manifest**
+  (`data/<dataset_name>/v<version>/MANIFEST.md`) that describes it — source, date, size,
+  checksum. The manifest is what makes a dataset reproducible without shipping its bytes.
+- Treat each dataset version as immutable. If the data changes, cut a new version (`v2`, `v3`,
+  ...) rather than overwriting `v1` in place — anything already using `v1` (a training run, a
+  paper, a teammate's experiment) should keep working unchanged.
+
+See `data/README.md` for the exact naming convention and manifest format.
