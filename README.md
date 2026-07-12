@@ -31,18 +31,33 @@ Fill in `.env` with your values (WandB API key, HF token, LLM proxy credentials,
 
 ## Usage
 
-Activate the virtualenv, then use plain `python`:
+Add new entry points as scripts in `runs/`, then run them directly, e.g.:
 
 ```bash
-source venv/bin/activate
-python -c "import torch; print(torch.__version__)"
+./runs/r1.sh
 ```
 
-Or use one of the run scripts, e.g. `runs/r1.sh`, which sources `.env`, creates `venv/` if
-missing, activates it, and runs `scripts/hello_world.py`.
+Each run script sources `.env`, creates `venv/` if missing, activates it, and runs its target
+script (see `runs/r1.sh` for the pattern to copy).
 
-Add new dependencies with:
+## Adding dependencies
+
+Use `uv add` rather than editing `pyproject.toml` by hand — it updates `pyproject.toml`,
+re-resolves `uv.lock`, and installs into `venv/` in one step:
 
 ```bash
-uv add <package>
+UV_PROJECT_ENVIRONMENT=venv uv add <package>            # latest compatible
+UV_PROJECT_ENVIRONMENT=venv uv add "requests==2.32.3"    # exact pin
+UV_PROJECT_ENVIRONMENT=venv uv add "requests>=2.31,<3"   # version range
+UV_PROJECT_ENVIRONMENT=venv uv add "transformers[torch]" # with extras
+UV_PROJECT_ENVIRONMENT=venv uv add --group dev pytest    # dev-only dependency
 ```
+
+To remove one:
+
+```bash
+UV_PROJECT_ENVIRONMENT=venv uv remove <package>
+```
+
+Commit both `pyproject.toml` and `uv.lock` afterwards so everyone's `uv sync` installs the same
+versions.
