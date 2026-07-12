@@ -39,3 +39,14 @@ Add new entry points as scripts in `runs/`, then run them directly, e.g.:
 
 Each run script sources `.env`, creates `venv/` if missing, activates it, and runs its target
 script (see `runs/r1.sh` for the pattern to copy).
+
+## Downloading data
+
+Sample scripts that download datasets into `$LOCALSSD` live under `scripts/data/`, e.g.:
+
+```bash
+source venv/bin/activate
+python scripts/data/download_gsm8k.py
+```
+
+See `data/README.md` for the dataset naming/versioning convention these scripts follow.
