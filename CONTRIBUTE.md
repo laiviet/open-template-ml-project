@@ -95,7 +95,31 @@ chmod +x runs/r2.sh
 ./runs/r2.sh
 ```
 
-## 5. Data handling philosophy
+## 5. Where to put code: `scripts/` vs `src/`
+
+- `src/` is for **reusable code** — functions/classes imported by more than one script, or that
+  wrap something non-trivial (e.g. `src/utils_llm.py` builds the LLM proxy client). Nothing in
+  `src/` should run on its own; it should just define things other code imports.
+- `scripts/` (and `scripts/data/`) is for **entry points** — a script you actually run, top to
+  bottom, to do one thing (train a model, download a dataset, run the hello-world example). These
+  import whatever they need from `src/`.
+
+This project is intentionally not an installable Python package (`[tool.uv] package = false` in
+`pyproject.toml`), so `src/` isn't on Python's import path automatically. Scripts that need it add
+it themselves, e.g. `scripts/hello_world.py`:
+
+```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from utils_llm import get_llm_client
+```
+
+Copy this pattern in any new script that needs to import from `src/`.
+
+## 6. Data handling philosophy
 
 **Never commit dataset content to git.** Git is for code; it isn't built for large binary files,
 and every clone of this repo would have to download every version of every dataset ever added,
