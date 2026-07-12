@@ -1,0 +1,18 @@
+[project]
+name = "template-adobe-ml-project"
+version = "0.1.0"
+description = "Template for Adobe ML projects"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "transformers",
+    "huggingface-hub",
+    "wandb",
+    "openai",
+    "python-dotenv",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

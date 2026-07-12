@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository purpose
+
+This is a starter template for Adobe ML projects. It currently contains no source code — only
+`.gitignore` (Python-focused), `env.template` (environment variable conventions), and
+`pyproject.toml` (dependencies, managed with [UV](https://docs.astral.sh/uv/)). There are no
+lint or test commands yet because no code exists.
+
+When code is added to this repository, update this file with the actual lint/test commands and
+architecture notes.
+
+## Installation
+
+Dependencies are managed with [UV](https://docs.astral.sh/uv/); see `README.md` for setup steps
+(install uv, `uv sync`, copy `env.template` to `.env`). Run commands inside the project's
+virtualenv with `uv run <command>`; add dependencies with `uv add <package>`.
+
+Current dependencies (`pyproject.toml`): `torch`, `transformers`, `huggingface-hub`, `wandb`,
+`openai` (used against `LLM_PROXY_BASE_URL`, see below), `python-dotenv`.
+
+## Environment conventions (from `env.template`)
+
+New projects should copy `env.template` to `.env` (already gitignored) and fill in values. Key
+conventions established by the template:
+
+- `ROOT` — where project code lives (e.g. `/home/<user>/project-name`).
+- `LOCALSSD` — local SSD mount point; large files (≥1GB) and datasets must be stored here, not in
+  the code root or git.
+- `WANDB_*` — Weights & Biases experiment tracking config (`WANDB_BASE_URL`, `WANDB_API_KEY`,
+  `WANDB_PROJECT`, optionally `WANDB_NAME`/`WANDB_ENTITY`).
+- `LLM_PROXY_BASE_URL` / `LLM_PROXY_API_KEY` — used with an OpenAI-compatible client
+  (`OpenAI(base_url=..., api_key=...)`) to call an internal LLM proxy rather than hitting
+  provider APIs directly.
+- `HF_TOKEN`, `HF_HOME`, `HF_HUB_CACHE`, `TRANSFORMERS_CACHE` — Hugging Face auth and caching,
+  pointed at `LOCALSSD` to keep large model/dataset downloads off the code volume.
+
+## Notes for future work in this repo
+
+- The `.gitignore` is a standard Python template (byte-compiled files, venvs, build artifacts,
+  Jupyter checkpoints, etc.) — extend it rather than replacing it wholesale as the project grows.
+- Since this repo is a template, avoid committing project-specific secrets or data; `.env`,
+  `.venv`/`venv/`, and common cache directories are already excluded.
