@@ -1,15 +1,69 @@
 #!/usr/bin/env python3
 """rocm-smi output reformatted to look like nvidia-smi."""
 
+import argparse
 import json
 import os
 import pwd
 import re
 import subprocess
+import sys
+import time
 from datetime import datetime
 
 COL1, COL2, COL3 = 31, 22, 22
 TOTAL = COL1 + COL2 + COL3 + 2  # + 2 internal separators
+
+GREEN = "\x1b[32m"
+YELLOW = "\x1b[33m"
+ORANGE = "\x1b[38;5;208m"
+RED = "\x1b[31m"
+RESET = "\x1b[0m"
+USE_COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def vlen(s):
+    return len(ANSI_RE.sub("", s))
+
+
+def vljust(s, width):
+    pad = width - vlen(s)
+    return s + " " * pad if pad > 0 else s
+
+
+def vtrunc(s, width):
+    if vlen(s) <= width:
+        return s
+    out, visible, i = [], 0, 0
+    while i < len(s) and visible < width:
+        m = ANSI_RE.match(s, i)
+        if m:
+            out.append(m.group())
+            i = m.end()
+        else:
+            out.append(s[i])
+            i += 1
+            visible += 1
+    return "".join(out)
+
+
+def tier_color(value):
+    if value is None:
+        return None
+    if value < 60:
+        return GREEN
+    elif value < 80:
+        return YELLOW
+    elif value < 90:
+        return ORANGE
+    else:
+        return RED
+
+
+def colorize(text, color):
+    return f"{color}{text}{RESET}" if color and USE_COLOR else text
 
 
 def run_json(*args):
@@ -47,9 +101,9 @@ def full_border(fill="-"):
 
 def row3(a, b, c):
     return (
-        "|" + a[:COL1].ljust(COL1)
-        + "|" + b[:COL2].ljust(COL2)
-        + "|" + c[:COL3].ljust(COL3)
+        "|" + vljust(vtrunc(a, COL1), COL1)
+        + "|" + vljust(vtrunc(b, COL2), COL2)
+        + "|" + vljust(vtrunc(c, COL3), COL3)
         + "|"
     )
 
@@ -133,16 +187,30 @@ def main():
         bus = fmt_pci_bus(info.get("PCI Bus"))
 
         fan_raw = info.get("Fan speed (%)")
+        fan_val = to_float(fan_raw) if fan_raw and fan_raw != "N/A" else None
         fan = fmt_pct(fan_raw) if fan_raw and fan_raw != "N/A" else "N/A"
+
+        temp_val = to_float(info.get("Temperature (Sensor edge) (C)"))
         temp = fmt_temp(info.get("Temperature (Sensor edge) (C)"))
+
         perf = info.get("Performance Level") or "N/A"
+
+        pwr_used = to_float(info.get("Average Graphics Package Power (W)"))
+        pwr_cap = to_float(info.get("Max Graphics Package Power (W)"))
         pwr = fmt_power(
             info.get("Average Graphics Package Power (W)"),
             info.get("Max Graphics Package Power (W)"),
         )
+        pwr_pct = (pwr_used / pwr_cap * 100) if pwr_used is not None and pwr_cap else None
+
+        mem_used = to_float(info.get("VRAM Total Used Memory (B)"))
+        mem_total = to_float(info.get("VRAM Total Memory (B)"))
         mem = fmt_mem(
             info.get("VRAM Total Used Memory (B)"), info.get("VRAM Total Memory (B)")
         )
+        mem_pct = (mem_used / mem_total * 100) if mem_used is not None and mem_total else None
+
+        gpu_util_val = to_float(info.get("GPU use (%)"))
         gpu_util = fmt_pct(info.get("GPU use (%)"))
 
         a1 = f"   {idx}  {name:<{name_w}}"
@@ -150,9 +218,16 @@ def main():
         c1 = "                  N/A "
         print(row3(a1, b1, c1))
 
-        a2 = f" {fan:>3}  {temp:>4}  {perf:<4} {pwr:>14}"
-        b2 = f" {mem:>21}"
-        c2 = f" {gpu_util:>6}  {'Default':>10} "
+        fan_field = colorize(f"{fan:>3}", tier_color(fan_val))
+        temp_field = colorize(f"{temp:>4}", tier_color(temp_val))
+        pwr_field = colorize(f"{pwr:>14}", tier_color(pwr_pct))
+        mem_field = colorize(f"{mem:>21}", tier_color(mem_pct))
+
+        gpu_util_field = colorize(f"{gpu_util:>6}", tier_color(gpu_util_val))
+
+        a2 = f" {fan_field}  {temp_field}  {perf:<4} {pwr_field}"
+        b2 = f" {mem_field}"
+        c2 = f" {gpu_util_field}  {'Default':>10} "
         print(row3(a2, b2, c2))
 
         if i < len(ids) - 1:
@@ -186,5 +261,35 @@ def main():
     print(full_border())
 
 
+def loop(interval):
+    import io
+    from contextlib import redirect_stdout
+
+    try:
+        while True:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                main()
+            sys.stdout.write("\x1b[H" + buf.getvalue() + "\x1b[J")
+            sys.stdout.flush()
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        pass
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "-n", "--interval", type=float, default=2, metavar="SECS",
+        help="refresh interval in seconds when looping (default: 2)",
+    )
+    parser.add_argument(
+        "-1", "--once", action="store_true",
+        help="print once and exit instead of looping",
+    )
+    args = parser.parse_args()
+
+    if args.once:
+        main()
+    else:
+        loop(args.interval)
